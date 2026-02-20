@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Report</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 2. BASE STYLES & PRINT COLOR FIX */
+        body { 
+            font-family: 'Lexend', sans-serif; 
+            padding: 20px; 
+            max-width: 900px; 
+            margin: auto; 
+            font-size: 11px; /* Slightly smaller to fit everything on one page if needed */
+            color: #333333;
+            
+            /* Forces browsers to print background colors */
+            -webkit-print-color-adjust: exact !important; 
+            print-color-adjust: exact !important; 
+        }
+        
+        h1, h2, h3 { text-align: center; margin: 8px 0; color: #000000; }
+        .header { margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #000000; padding: 6px; text-align: left; }
+        
+        /* 3. CHANGE YOUR TABLE HEADER COLORS HERE */
+        th { 
+            background-color: #d9e2f3; /* Change this HEX code to your preferred header color */
+            color: #000000; /* Header text color */
+            text-align: center; 
+            font-weight: 600; 
+        }
+        
+        /* 4. CHANGE YOUR FOOTER/TOTALS COLORS HERE */
+        tfoot td {
+            background-color: #f2f2f2; /* Change this HEX code to your preferred totals color */
+            font-weight: 600;
+        }
+
+        .flex-container { display: flex; gap: 20px; }
+        .flex-child { flex: 1; }
+        .text-right { text-align: right; font-weight: 600; }
+        
+        .signatures { display: flex; justify-content: space-between; margin-top: 40px; text-align: center; }
+        .sig-block { width: 30%; }
+        .sig-line { border-bottom: 1px solid #000; margin-bottom: 5px; height: 30px; }
+        
+        /* Print Styles */
+        @media print {
+            body { padding: 0; margin: 0; }
+            #printBtn { display: none; } /* Hides the print button on paper */
+            @page { margin: 10mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="printBtn" onclick="window.print()" style="padding: 10px 20px; margin-bottom: 20px; cursor: pointer; font-family: 'Lexend', sans-serif; font-weight: 600; background-color: #000; color: #fff; border: none; border-radius: 4px;">Print Report</button>
+
+    <div class="header">
+        <h2>PEOPLE'S MISSIONARY CHURCH - BACOOR</h2>
+        <h3 id="reportMonthYear">FINANCIAL REPORT (MONTH and YEAR)</h3>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>CATEGORY</th>
+                <th>TITHES/OFFERINGS</th>
+                <th>TOTAL EXPENSES</th>
+                <th>BALANCE</th>
+            </tr>
+            <tr>
+                <td><strong>PRIOR MONTH BALANCE</strong></td>
+                <td id="priorTithes"></td>
+                <td></td>
+                <td id="priorBalance"></td>
+            </tr>
+        </thead>
+        <tbody id="mainTableBody">
+            </tbody>
+        <tfoot>
+            <tr>
+                <td class="text-right">TOTAL:</td>
+                <td id="totalTithes"></td>
+                <td id="totalExpenses"></td>
+                <td id="totalBalance"></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="text-right">NET T&O:</td>
+                <td id="netTO"></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="text-right">TOTAL CHURCH FUND:</td>
+                <td id="totalChurchFund"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="flex-container">
+        <div class="flex-child">
+            <table>
+                <thead>
+                    <tr><th>FIXED EXPENSES</th><th>Amount</th></tr>
+                </thead>
+                <tbody id="fixedExpensesBody"></tbody>
+                <tfoot><tr><td class="text-right">TOTAL</td><td id="fixedTotal"></td></tr></tfoot>
+            </table>
+            
+            <table>
+                <thead>
+                    <tr><th>BUILDING FUND EXPENSES</th><th>Amount</th></tr>
+                </thead>
+                <tbody id="buildExpBody"></tbody>
+                <tfoot><tr><td class="text-right">TOTAL</td><td id="buildExpTotal"></td></tr></tfoot>
+            </table>
+        </div>
+        
+        <div class="flex-child">
+            <table>
+                <thead>
+                    <tr><th>OTHER EXPENSES</th><th>Amount</th></tr>
+                </thead>
+                <tbody id="otherExpensesBody1"></tbody>
+                <tfoot><tr><td class="text-right">TOTAL</td><td id="otherTotal1"></td></tr></tfoot>
+            </table>
+
+            <table>
+                <thead>
+                    <tr><th>OTHER EXPENSES</th><th>Amount</th></tr>
+                </thead>
+                <tbody id="otherExpensesBody2"></tbody>
+                <tfoot><tr><td class="text-right">TOTAL</td><td id="otherTotal2"></td></tr></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <h3>BUILDING FUND</h3>
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>AMOUNT</th>
+                <th>TOTAL EXPENSES</th>
+                <th>REMAINING BALANCE</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>CHINABANK DEPOSIT</td>
+                <td id="cbAmount"></td>
+                <td></td>
+                <td id="cbBalance"></td>
+            </tr>
+            <tr>
+                <td>Building Fund (monthly)</td>
+                <td id="bfmAmount"></td>
+                <td></td>
+                <td id="bfmBalance"></td>
+            </tr>
+            <tr>
+                <td>Building Fund (pledges)</td>
+                <td id="bfpAmount"></td>
+                <td></td>
+                <td id="bfpBalance"></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="text-right">TOTAL</td>
+                <td id="bfTotalAmt"></td>
+                <td id="bfTotalExp"></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="text-right">NET BUILDING FUND</td>
+                <td id="netBuildingFund"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table>
+        <thead>
+            <tr>
+                <th>PM OTHER INCOME</th>
+                <th>Dynamic</th>
+                <th>EXPENSES</th>
+                <th>AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody id="otherIncomeBody">
+            </tbody>
+        <tfoot>
+            <tr>
+                <td class="text-right">TOTAL</td>
+                <td id="otherIncTotal1"></td>
+                <td id="otherIncTotal2"></td>
+                <td id="otherIncTotal3"></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="text-right">NET OTHER INCOME</td>
+                <td id="netOtherIncome"></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="signatures">
+        <div class="sig-block">
+            <p>PREPARED BY:</p>
+            <div class="sig-line"></div>
+            <strong>NOMIE C. EUGENIO</strong><br>
+            <strong>AMIE L. SUAREZ</strong>
+        </div>
+        <div class="sig-block">
+            <p>AUDITED BY:</p>
+            <div class="sig-line"></div>
+            <strong>ELLEN SALTERIO</strong>
+        </div>
+        <div class="sig-block">
+            <p>APPROVED BY:</p>
+            <div class="sig-line"></div>
+            <strong>PTR. JED SALTERIO</strong>
+        </div>
+    </div>
+
+    <script>
+        function loadData() {
+            // Get URL parameters passed by Glide
+            const params = new URLSearchParams(window.location.search);
+
+            // 1. Fill static single-value elements
+            const simpleFields = [
+                'reportMonthYear', 'priorTithes', 'priorBalance', 'totalTithes', 'totalExpenses', 'totalBalance', 
+                'netTO', 'totalChurchFund', 'fixedTotal', 'buildExpTotal', 'otherTotal1', 'otherTotal2', 
+                'cbAmount', 'cbBalance', 'bfmAmount', 'bfmBalance', 'bfpAmount', 'bfpBalance', 'bfTotalAmt', 
+                'bfTotalExp', 'netBuildingFund', 'otherIncTotal1', 'otherIncTotal2', 'otherIncTotal3', 'netOtherIncome'
+            ];
+            
+            simpleFields.forEach(id => {
+                if(params.has(id)) {
+                    document.getElementById(id).innerText = params.get(id);
+                }
+            });
+
+            // 2. Parse the '@' separated lists into dynamic table rows
+            buildRows('mainTableBody', params.get('mainTableData'), 4);
+            buildRows('fixedExpensesBody', params.get('fixedExpData'), 2);
+            buildRows('buildExpBody', params.get('buildExpData'), 2);
+            buildRows('otherExpensesBody1', params.get('otherExpData1'), 2);
+            buildRows('otherExpensesBody2', params.get('otherExpData2'), 2);
+            buildRows('otherIncomeBody', params.get('otherIncData'), 4);
+        }
+
+        // Helper function to turn "Item1@100@Item2@200" into HTML table rows
+        function buildRows(tbodyId, dataString, cols) {
+            if (!dataString) return; 
+            
+            const tbody = document.getElementById(tbodyId);
+            const items = dataString.split('@');
+            
+            let rowHtml = '';
+            // Loop through the items array, jumping ahead by the number of columns
+            for (let i = 0; i < items.length; i += cols) {
+                rowHtml += '<tr>';
+                for (let j = 0; j < cols; j++) {
+                    // Inject each cell; if data is missing, put a blank space
+                    rowHtml += `<td>${items[i + j] || ''}</td>`;
+                }
+                rowHtml += '</tr>';
+            }
+            tbody.innerHTML = rowHtml;
+        }
+
+        // Run the script when the page finishes loading
+        window.onload = loadData;
+    </script>
+</body>
+</html>
