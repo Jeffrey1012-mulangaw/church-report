@@ -10,16 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* 2. BASE STYLES & PRINT COLOR FIX */
         body { 
             font-family: 'Lexend', sans-serif; 
             padding: 20px; 
             max-width: 900px; 
             margin: auto; 
-            font-size: 11px; /* Slightly smaller to fit everything on one page if needed */
+            font-size: 11px; 
             color: #333333;
-            
-            /* Forces browsers to print background colors */
             -webkit-print-color-adjust: exact !important; 
             print-color-adjust: exact !important; 
         }
@@ -30,17 +27,15 @@
         table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
         th, td { border: 1px solid #000000; padding: 6px; text-align: left; }
         
-        /* 3. CHANGE YOUR TABLE HEADER COLORS HERE */
         th { 
-            background-color: #d9e2f3; /* Change this HEX code to your preferred header color */
-            color: #000000; /* Header text color */
+            background-color: #d9e2f3; 
+            color: #000000; 
             text-align: center; 
             font-weight: 600; 
         }
         
-        /* 4. CHANGE YOUR FOOTER/TOTALS COLORS HERE */
         tfoot td {
-            background-color: #f2f2f2; /* Change this HEX code to your preferred totals color */
+            background-color: #f2f2f2; 
             font-weight: 600;
         }
 
@@ -49,13 +44,13 @@
         .text-right { text-align: right; font-weight: 600; }
         
         .signatures { display: flex; justify-content: space-between; margin-top: 40px; text-align: center; }
-        .sig-block { width: 30%; }
+        /* Adjusted width to perfectly fit 4 signature blocks */
+        .sig-block { width: 22%; }
         .sig-line { border-bottom: 1px solid #000; margin-bottom: 5px; height: 30px; }
         
-        /* Print Styles */
         @media print {
             body { padding: 0; margin: 0; }
-            #printBtn { display: none; } /* Hides the print button on paper */
+            #printBtn { display: none; } 
             @page { margin: 10mm; }
         }
     </style>
@@ -84,8 +79,7 @@
                 <td id="priorBalance"></td>
             </tr>
         </thead>
-        <tbody id="mainTableBody">
-            </tbody>
+        <tbody id="mainTableBody"></tbody>
         <tfoot>
             <tr>
                 <td class="text-right">TOTAL:</td>
@@ -107,17 +101,13 @@
     <div class="flex-container">
         <div class="flex-child">
             <table>
-                <thead>
-                    <tr><th>FIXED EXPENSES</th><th>Amount</th></tr>
-                </thead>
+                <thead><tr><th>FIXED EXPENSES</th><th>Amount</th></tr></thead>
                 <tbody id="fixedExpensesBody"></tbody>
                 <tfoot><tr><td class="text-right">TOTAL</td><td id="fixedTotal"></td></tr></tfoot>
             </table>
             
             <table>
-                <thead>
-                    <tr><th>BUILDING FUND EXPENSES</th><th>Amount</th></tr>
-                </thead>
+                <thead><tr><th>BUILDING FUND EXPENSES</th><th>Amount</th></tr></thead>
                 <tbody id="buildExpBody"></tbody>
                 <tfoot><tr><td class="text-right">TOTAL</td><td id="buildExpTotal"></td></tr></tfoot>
             </table>
@@ -125,17 +115,13 @@
         
         <div class="flex-child">
             <table>
-                <thead>
-                    <tr><th>OTHER EXPENSES</th><th>Amount</th></tr>
-                </thead>
+                <thead><tr><th>OTHER EXPENSES</th><th>Amount</th></tr></thead>
                 <tbody id="otherExpensesBody1"></tbody>
                 <tfoot><tr><td class="text-right">TOTAL</td><td id="otherTotal1"></td></tr></tfoot>
             </table>
 
             <table>
-                <thead>
-                    <tr><th>OTHER EXPENSES</th><th>Amount</th></tr>
-                </thead>
+                <thead><tr><th>OTHER EXPENSES</th><th>Amount</th></tr></thead>
                 <tbody id="otherExpensesBody2"></tbody>
                 <tfoot><tr><td class="text-right">TOTAL</td><td id="otherTotal2"></td></tr></tfoot>
             </table>
@@ -190,13 +176,12 @@
         <thead>
             <tr>
                 <th>PM OTHER INCOME</th>
-                <th>Dynamic</th>
+                <th id="otherIncomeDynamicHeader"></th>
                 <th>EXPENSES</th>
                 <th>AMOUNT</th>
             </tr>
         </thead>
-        <tbody id="otherIncomeBody">
-            </tbody>
+        <tbody id="otherIncomeBody"></tbody>
         <tfoot>
             <tr>
                 <td class="text-right">TOTAL</td>
@@ -215,7 +200,11 @@
         <div class="sig-block">
             <p>PREPARED BY:</p>
             <div class="sig-line"></div>
-            <strong>NOMIE C. EUGENIO</strong><br>
+            <strong>NOMIE C. EUGENIO</strong>
+        </div>
+        <div class="sig-block">
+            <p>PREPARED BY:</p>
+            <div class="sig-line"></div>
             <strong>AMIE L. SUAREZ</strong>
         </div>
         <div class="sig-block">
@@ -232,15 +221,15 @@
 
     <script>
         function loadData() {
-            // Get URL parameters passed by Glide
             const params = new URLSearchParams(window.location.search);
 
-            // 1. Fill static single-value elements
+            // Added 'otherIncomeDynamicHeader' to the list of fields to pull from the link
             const simpleFields = [
                 'reportMonthYear', 'priorTithes', 'priorBalance', 'totalTithes', 'totalExpenses', 'totalBalance', 
                 'netTO', 'totalChurchFund', 'fixedTotal', 'buildExpTotal', 'otherTotal1', 'otherTotal2', 
                 'cbAmount', 'cbBalance', 'bfmAmount', 'bfmBalance', 'bfpAmount', 'bfpBalance', 'bfTotalAmt', 
-                'bfTotalExp', 'netBuildingFund', 'otherIncTotal1', 'otherIncTotal2', 'otherIncTotal3', 'netOtherIncome'
+                'bfTotalExp', 'netBuildingFund', 'otherIncomeDynamicHeader', 'otherIncTotal1', 'otherIncTotal2', 
+                'otherIncTotal3', 'netOtherIncome'
             ];
             
             simpleFields.forEach(id => {
@@ -249,7 +238,6 @@
                 }
             });
 
-            // 2. Parse the '@' separated lists into dynamic table rows
             buildRows('mainTableBody', params.get('mainTableData'), 4);
             buildRows('fixedExpensesBody', params.get('fixedExpData'), 2);
             buildRows('buildExpBody', params.get('buildExpData'), 2);
@@ -258,7 +246,6 @@
             buildRows('otherIncomeBody', params.get('otherIncData'), 4);
         }
 
-        // Helper function to turn "Item1@100@Item2@200" into HTML table rows
         function buildRows(tbodyId, dataString, cols) {
             if (!dataString) return; 
             
@@ -266,11 +253,9 @@
             const items = dataString.split('@');
             
             let rowHtml = '';
-            // Loop through the items array, jumping ahead by the number of columns
             for (let i = 0; i < items.length; i += cols) {
                 rowHtml += '<tr>';
                 for (let j = 0; j < cols; j++) {
-                    // Inject each cell; if data is missing, put a blank space
                     rowHtml += `<td>${items[i + j] || ''}</td>`;
                 }
                 rowHtml += '</tr>';
@@ -278,7 +263,6 @@
             tbody.innerHTML = rowHtml;
         }
 
-        // Run the script when the page finishes loading
         window.onload = loadData;
     </script>
 </body>
